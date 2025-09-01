@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferramenta de Autoconhecimento - Bruno Reallyme</title>
+    <style>
+        :root {
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --card: #2c2c2c;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-green: #3DDC84;
+            --accent-blue: #4A90E2;
+            --accent-purple: #9B59B6;
+            --accent-yellow: #FFD700;
+            --divider: #444444;
+            --gradient: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: font-size 0.3s, background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 24px;
+            margin: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: var(--accent-green);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1em;
+        }
+        
+        /* Acessibilidade */
+        .accessibility-bar {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 200;
+        }
+
+        .accessibility-btn {
+            background: var(--card);
+            color: var(--text-primary);
+            border: 1px solid var(--divider);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        .accessibility-btn:hover {
+            background: var(--divider);
+        }
+        
+        .high-contrast {
+            filter: invert(100%) hue-rotate(180deg);
+            background-color: #000;
+        }
+
+        body.high-contrast {
+            background-color: #fff;
+            color: #000;
+        }
+
+        body.high-contrast .container,
+        body.high-contrast .tab-content,
+        body.high-contrast .modal-content,
+        body.high-contrast .accessibility-btn,
+        body.high-contrast textarea,
+        body.high-contrast .tab-btn {
+            background-color: #000 !important;
+            border-color: #fff !important;
+            color: #fff !important;
+        }
+
+        body.high-contrast .tab-btn.active {
+            background: #fff !important;
+            color: #000 !important;
+        }
+
+        body.high-contrast .accent-green,
+        body.high-contrast h1 { color: #00FF00 !important; }
+        body.high-contrast .accent-blue { color: #0000FF !important; }
+        body.high-contrast .accent-purple { color: #800080 !important; }
+        body.high-contrast .accent-yellow { color: #FFFF00 !important; }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            background: var(--card);
+            color: var(--text-secondary);
+            border: 1px solid var(--divider);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, color 0.3s, transform 0.2s;
+            font-weight: bold;
+        }
+
+        .tab-btn:hover {
+            background: var(--divider);
+        }
+
+        .tab-btn.active {
+            background: var(--gradient);
+            color: var(--text-primary);
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 24px;
+            background: var(--card);
+            border-radius: 12px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tool-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .tool-title {
+            color: var(--accent-yellow);
+            font-size: 1.8em;
+            margin: 0;
+        }
+
+        .help-btn, .pdf-btn {
+            background: var(--accent-blue);
+            color: var(--text-primary);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s, transform 0.2s;
+            font-size: 1em;
+        }
+        
+        .pdf-btn {
+            background: var(--accent-green);
+            margin-left: 10px;
+        }
+
+        .help-btn:hover {
+            background: #3a79c5;
+        }
+
+        .pdf-btn:hover {
+            background: #33a669;
+        }
+
+        .tool-buttons {
+            display: flex;
+            align-items: center;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Roda da Vida */
+        .radar-chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            height: 400px;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .roda-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .roda-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .roda-item label {
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+        }
+
+        .roda-item input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 8px;
+            background: var(--divider);
+            border-radius: 5px;
+            outline: none;
+            transition: opacity .2s;
+        }
+
+        .roda-item input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid var(--text-primary);
+        }
+        
+        .score-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .score-group .slider-area {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .score-display {
+            font-weight: bold;
+            color: var(--accent-yellow);
+            margin-left: 10px;
+            min-width: 30px;
+            text-align: right;
+        }
+        
+        .roda-item .more-info-btn {
+            background: transparent;
+            border: none;
+            color: var(--accent-yellow);
+            font-weight: bold;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 0;
+            margin-left: 10px;
+            transition: color 0.3s;
+        }
+
+        .roda-item .more-info-btn:hover {
+            color: var(--accent-green);
+        }
+
+        .feedback-area {
+            margin-top: 24px;
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px dashed var(--accent-green);
+        }
+        
+        .feedback-area h3 {
+            color: var(--accent-green);
+            margin-top: 0;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .results-table th, .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--divider);
+        }
+
+        .results-table th {
+            background-color: var(--divider);
+            color: var(--text-primary);
+            font-weight: bold;
+        }
+
+        .results-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Autofeedback */
+        .autofeedback-questions {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .autofeedback-questions label {
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .autofeedback-questions .options-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .autofeedback-questions .options-group input[type="radio"] {
+            display: none;
+        }
+
+        .autofeedback-questions .options-group label {
+            background: var(--divider);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s, color 0.3s;
+            font-weight: normal;
+        }
+
+        .autofeedback-questions .options-group input[type="radio"]:checked + label {
+            background: var(--accent-blue);
+            color: var(--text-primary);
+            box-shadow: 0 0 5px rgba(74, 144, 226, 0.5);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--divider);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--surface);
+            padding: 24px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+            position: relative;
+        }
+        .close-btn {
+            color: var(--text-secondary);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: var(--accent-green);
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+        <div class="vw-plugin-top-wrapper"></div>
+    </div>
+</div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>
+    new window.VLibras.Widget('https://vlibras.gov.br/app');
+</script>
+
+<div class="accessibility-bar">
+    <button class="accessibility-btn" onclick="increaseFontSize()" title="Aumentar Fonte">A+</button>
+    <button class="accessibility-btn" onclick="decreaseFontSize()" title="Diminuir Fonte">A-</button>
+    <button class="accessibility-btn" onclick="toggleContrast()" title="Alto Contraste">AC</button>
+    <button class="accessibility-btn" onclick="speakText()" title="Ouvir Conteúdo">🔊</button>
+</div>
+
+<div class="container">
+    <header>
+        <h1>Ferramentas de Autoconhecimento</h1>
+        <p class="subtitle">Uma jornada guiada para a reflexão e o crescimento pessoal.</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="roda-vida">Roda da Vida</button>
+        <button class="tab-btn" data-tab="autofeedback">Autofeedback</button>
+    </div>
+
+    <div id="roda-vida" class="tab-content active">
+        <div class="tool-header">
+            <h2 class="tool-title">Roda da Vida</h2>
+            <div class="tool-buttons">
+                <button class="help-btn" onclick="openModal('roda')">?</button>
+                <button class="pdf-btn" onclick="promptAndGeneratePDF('roda')">Baixar PDF</button>
+            </div>
+        </div>
+        
+        <div class="grid-layout">
+            <div class="radar-chart-container">
+                <canvas id="roda-da-vida-chart"></canvas>
+            </div>
+            
+            <div class="roda-inputs">
+                <div class="roda-item">
+                    <label>Saúde & Disposição</label>
+                    <div class="score-group">
+                        <div class="slider-area">
+                            <input type="range" min="0" max="10" value="5" data-area="Saúde" oninput="updateChartAndFeedback()">
+                            <span class="score-display">5</span>
+                        </div>
+                        <button class="more-info-btn" onclick="openMoreInfoModal('Saúde')">?</button>
+                    </div>
+                </div>
+                <div class="roda-item">
+                    <label>Finanças & Carreira</label>
+                    <div class="score-group">
+                        <div class="slider-area">
+                            <input type="range" min="0" max="10" value="5" data-area="Finanças" oninput="updateChartAndFeedback()">
+                            <span class="score-display">5</span>
+                        </div>
+                        <button class="more-info-btn" onclick="openMoreInfoModal('Finanças')">?</button>
+                    </div>
+                </div>
+                <div class="roda-item">
+                    <label>Família & Relacionamentos</label>
+                    <div class="score-group">
+                        <div class="slider-area">
+                            <input type="range" min="0" max="10" value="5" data-area="Relacionamentos" oninput="updateChartAndFeedback()">
+                            <span class="score-display">5</span>
+                        </div>
+                        <button class="more-info-btn" onclick="openMoreInfoModal('Relacionamentos')">?</button>
+                    </div>
+                </div>
+                <div class="roda-item">
+                    <label>Desenvolvimento Pessoal</label>
+                    <div class="score-group">
+                        <div class="slider-area">
+                            <input type="range" min="0" max="10" value="5" data-area="Desenvolvimento" oninput="updateChartAndFeedback()">
+                            <span class="score-display">5</span>
+                        </div>
+                        <button class="more-info-btn" onclick="openMoreInfoModal('Desenvolvimento')">?</button>
+                    </div>
+                </div>
+                <div class="roda-item">
+                    <label>Amigos & Vida Social</label>
+                    <div class="score-group">
+                        <div class="slider-area">
+                            <input type="range" min="0" max="10" value="5" data-area="Social" oninput="updateChartAndFeedback()">
+                            <span class="score-display">5</span>
+                        </div>
+                        <button class="more-info-btn" onclick="openMoreInfoModal('Social')">?</button>
+                    </div>
+                </div>
+                <div class="roda-item">
+                    <label>Lazer & Diversão</label>
+                    <div class="score-group">
+                        <div class="slider-area">
+                            <input type="range" min="0" max="10" value="5" data-area="Lazer" oninput="updateChartAndFeedback()">
+                            <span class="score-display">5</span>
+                        </div>
+                        <button class="more-info-btn" onclick="openMoreInfoModal('Lazer')">?</button>
+                    </div>
+                </div>
+                <div class="roda-item">
+                    <label>Propósito & Espiritualidade</label>
+                    <div class="score-group">
+                        <div class="slider-area">
+                            <input type="range" min="0" max="10" value="5" data-area="Propósito" oninput="updateChartAndFeedback()">
+                            <span class="score-display">5</span>
+                        </div>
+                        <button class="more-info-btn" onclick="openMoreInfoModal('Propósito')">?</button>
+                    </div>
+                </div>
+                <div class="roda-item">
+                    <label>Ambiente Físico</label>
+                    <div class="score-group">
+                        <div class="slider-area">
+                            <input type="range" min="0" max="10" value="5" data-area="Ambiente" oninput="updateChartAndFeedback()">
+                            <span class="score-display">5</span>
+                        </div>
+                        <button class="more-info-btn" onclick="openMoreInfoModal('Ambiente')">?</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="feedback-area">
+            <h3>Seu Diagnóstico</h3>
+            <p>Ajuste os valores de 0 a 10 para cada área da sua vida e observe como o feedback e o gráfico se alteram.</p>
+            <table id="roda-results-table" class="results-table">
+                <thead>
+                    <tr>
+                        <th>Área da Vida</th>
+                        <th>Sua Nota</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="autofeedback" class="tab-content">
+        <div class="tool-header">
+            <h2 class="tool-title">Autofeedback</h2>
+            <div class="tool-buttons">
+                <button class="help-btn" onclick="openModal('autofeedback')">?</button>
+                <button class="pdf-btn" onclick="promptAndGeneratePDF('autofeedback')">Baixar PDF</button>
+            </div>
+        </div>
+        
+        <div class="autofeedback-questions">
+            <div>
+                <label for="q1">O que te deu mais energia e satisfação nesta semana?</label>
+                <textarea id="q1" placeholder="Ex: Concluí um projeto importante, tive uma conversa inspiradora, passei tempo com minha família."></textarea>
+            </div>
+            <div>
+                <label>Em geral, como você se sentiu nesta semana?</label>
+                <div class="options-group">
+                    <input type="radio" id="sentimento-otimo" name="sentimento" value="ótimo">
+                    <label for="sentimento-otimo">Ótimo(a)</label>
+                    <input type="radio" id="sentimento-bem" name="sentimento" value="bem">
+                    <label for="sentimento-bem">Bem</label>
+                    <input type="radio" id="sentimento-neutro" name="sentimento" value="neutro">
+                    <label for="sentimento-neutro">Neutro(a)</label>
+                    <input type="radio" id="sentimento-estressado" name="sentimento" value="estressado">
+                    <label for="sentimento-estressado">Estressado(a)</label>
+                    <input type="radio" id="sentimento-cansado" name="sentimento" value="cansado">
+                    <label for="sentimento-cansado">Cansado(a)</label>
+                    <input type="radio" id="sentimento-frustrado" name="sentimento" value="frustrado">
+                    <label for="sentimento-frustrado">Frustrado(a)</label>
+                </div>
+            </div>
+            <div>
+                <label for="q2">Quais foram os principais desafios que você enfrentou? Como você reagiu a eles?</label>
+                <textarea id="q2" placeholder="Ex: Tive um desentendimento no trabalho, senti-me sobrecarregado(a), procrastinei uma tarefa."></textarea>
+            </div>
+            <div>
+                <label>Sobre seus hábitos, você tem se dedicado a algum deles?</label>
+                <div class="options-group">
+                    <input type="radio" id="habito-sim" name="habito" value="sim">
+                    <label for="habito-sim">Sim</label>
+                    <input type="radio" id="habito-nao" name="habito" value="nao">
+                    <label for="habito-nao">Não</label>
+                </div>
+            </div>
+            <div>
+                <label for="q3">Quais atitudes ou hábitos você quer manter, melhorar ou eliminar?</label>
+                <textarea id="q3" placeholder="Ex: Quero manter a minha rotina de exercícios. Preciso melhorar minha comunicação. Quero eliminar o hábito de checar o celular ao acordar."></textarea>
+            </div>
+        </div>
+
+        <div class="feedback-area">
+            <h3>Feedback Reflexivo</h3>
+            <p id="autofeedback-text">Suas respostas preencherão este espaço. O feedback se ajusta automaticamente. Reflita sobre os seus sentimentos e as suas ações.</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>Desenvolvido por Bruno Reallyme. <span>&copy; 2025</span></p>
+    </footer>
+</div>
+
+<div id="info-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="modal-title"></h2>
+        <p id="modal-text"></p>
+    </div>
+</div>
+
+<div id="more-info-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="more-info-title"></h2>
+        <p id="more-info-text"></p>
+        <p id="more-info-question"></p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    const rodaInputs = document.querySelectorAll('.roda-inputs input[type="range"]');
+    const autofeedbackTextareas = document.querySelectorAll('#autofeedback textarea');
+    const autofeedbackRadios = document.querySelectorAll('#autofeedback input[type="radio"]');
+    const rodaFeedbackTable = document.getElementById('roda-results-table').querySelector('tbody');
+    const autofeedbackEl = document.getElementById('autofeedback-text');
+    const modal = document.getElementById('info-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalText = document.getElementById('modal-text');
+    const moreInfoModal = document.getElementById('more-info-modal');
+    const moreInfoTitle = document.getElementById('more-info-title');
+    const moreInfoText = document.getElementById('more-info-text');
+    const moreInfoQuestion = document.getElementById('more-info-question');
+    const { jsPDF } = window.jspdf;
+    
+    // Configuração de Acessibilidade
+    const originalFontSize = parseFloat(getComputedStyle(document.body).fontSize);
+
+    function increaseFontSize() {
+        const currentSize = parseFloat(getComputedStyle(document.body).fontSize);
+        document.body.style.fontSize = `${currentSize + 1}px`;
+    }
+
+    function decreaseFontSize() {
+        const currentSize = parseFloat(getComputedStyle(document.body).fontSize);
+        document.body.style.fontSize = `${Math.max(originalFontSize, currentSize - 1)}px`;
+    }
+
+    function toggleContrast() {
+        document.body.classList.toggle('high-contrast');
+    }
+
+    let isSpeaking = false;
+    let synth = window.speechSynthesis;
+    let currentSpeech = null;
+
+    function speakText() {
+        if (isSpeaking) {
+            synth.cancel();
+            isSpeaking = false;
+            return;
+        }
+
+        const activeTabContent = document.querySelector('.tab-content.active');
+        if (!activeTabContent) return;
+        
+        const textToSpeak = activeTabContent.innerText;
+        
+        if (textToSpeak) {
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'pt-BR';
+            utterance.rate = 1.1;
+            utterance.pitch = 1.2;
+            synth.speak(utterance);
+            currentSpeech = utterance;
+            isSpeaking = true;
+            
+            utterance.onend = () => {
+                isSpeaking = false;
+            };
+        }
+    }
+
+    const areas = ['Saúde', 'Finanças', 'Relacionamentos', 'Desenvolvimento', 'Social', 'Lazer', 'Propósito', 'Ambiente'];
+    const areaInfo = {
+        'Saúde': {
+            desc: "Inclui sua saúde física e mental, energia e disposição para as atividades diárias. É a base para todas as outras áreas.",
+            question: "Como você tem cuidado do seu corpo e da sua mente?"
+        },
+        'Finanças': {
+            desc: "Refere-se à sua situação financeira atual, estabilidade, e capacidade de gerir seu dinheiro. Também inclui sua satisfação com sua carreira e trabalho.",
+            question: "Suas finanças te dão tranquilidade ou preocupação?"
+        },
+        'Relacionamentos': {
+            desc: "Avalia a qualidade e a profundidade de seus laços familiares e de seu relacionamento amoroso. A comunicação e o apoio mútuo são fundamentais.",
+            question: "Você tem investido tempo e energia em seus relacionamentos mais importantes?"
+        },
+        'Desenvolvimento': {
+            desc: "Representa a sua busca por conhecimento, novas habilidades e crescimento pessoal. É sobre aprender e evoluir continuamente.",
+            question: "Qual foi o último livro que você leu ou o curso que você fez?"
+        },
+        'Social': {
+            desc: "Mede sua satisfação com suas amizades e sua vida social. Estar conectado a um círculo de amigos que te apoia é vital.",
+            question: "Você tem se conectado com pessoas que te inspiram e te fazem bem?"
+        },
+        'Lazer': {
+            desc: "Trata da sua capacidade de relaxar, se divertir e desfrutar da vida. O lazer é essencial para recarregar as energias.",
+            question: "Você tem reservado tempo para fazer o que realmente gosta e te relaxa?"
+        },
+        'Propósito': {
+            desc: "Diz respeito ao seu senso de propósito, significado e espiritualidade. Reflete sobre o quanto você se sente alinhado com seus valores e missões na vida.",
+            question: "O que te move e te faz querer levantar da cama todos os dias?"
+        },
+        'Ambiente': {
+            desc: "Avalia o seu entorno, incluindo a sua casa, seu local de trabalho e a forma como você organiza o seu espaço. Um ambiente agradável influencia diretamente o seu bem-estar.",
+            question: "Seu espaço físico te energiza ou te sobrecarrega?"
+        }
+    };
+
+    // Cores para o gráfico da Roda da Vida
+    const colors = {
+        outer: 'rgba(74, 144, 226, 0.2)',
+        inner: 'rgba(61, 220, 132, 0.7)',
+        lines: 'rgba(255, 255, 255, 0.4)',
+        labels: '#b0b0b0'
+    };
+
+    // Configuração do gráfico Chart.js
+    const ctx = document.getElementById('roda-da-vida-chart').getContext('2d');
+    const rodaDaVidaChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: areas,
+            datasets: [{
+                label: 'Sua Pontuação',
+                data: Array(areas.length).fill(5),
+                backgroundColor: colors.inner,
+                borderColor: colors.accent,
+                borderWidth: 2,
+                pointBackgroundColor: 'var(--text-primary)',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: 'var(--accent-green)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    angleLines: {
+                        color: colors.lines
+                    },
+                    grid: {
+                        color: colors.lines,
+                        circular: true
+                    },
+                    pointLabels: {
+                        color: colors.labels,
+                        font: {
+                            size: 14
+                        }
+                    },
+                    min: 0,
+                    max: 10,
+                    ticks: {
+                        stepSize: 2,
+                        backdropColor: 'transparent',
+                        color: colors.labels
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    enabled: false
+                }
+            }
+        }
+    });
+
+    // Funções de controle
+    function openTab(tabId) {
+        tabContents.forEach(content => content.classList.remove('active'));
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+        if (tabId === 'roda-vida') {
+            updateChartAndFeedback();
+        } else if (tabId === 'autofeedback') {
+            generateAutofeedback();
+        }
+    }
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => openTab(btn.dataset.tab));
+    });
+
+    function updateChartAndFeedback() {
+        const scores = [];
+        let tableHtml = '';
+
+        rodaInputs.forEach(input => {
+            const score = parseInt(input.value);
+            scores.push(score);
+            input.closest('.score-group').querySelector('.score-display').textContent = score;
+            const area = input.dataset.area;
+            
+            let statusText = '';
+            if (score <= 3) {
+                statusText = `Atenção Imediata`;
+            } else if (score <= 6) {
+                statusText = `Espaço para Crescimento`;
+            } else if (score <= 9) {
+                statusText = `Excelente`;
+            } else {
+                statusText = `Ponto de Força`;
+            }
+
+            tableHtml += `
+                <tr>
+                    <td>${area}</td>
+                    <td>${score}/10</td>
+                    <td>${statusText}</td>
+                </tr>
+            `;
+        });
+
+        rodaDaVidaChart.data.datasets[0].data = scores;
+        rodaDaVidaChart.update();
+        rodaFeedbackTable.innerHTML = tableHtml;
+    }
+
+    autofeedbackTextareas.forEach(textarea => {
+        textarea.addEventListener('input', generateAutofeedback);
+    });
+
+    autofeedbackRadios.forEach(radio => {
+        radio.addEventListener('change', generateAutofeedback);
+    });
+
+    function generateAutofeedback() {
+        const q1Text = document.getElementById('q1').value.trim();
+        const q2Text = document.getElementById('q2').value.trim();
+        const q3Text = document.getElementById('q3').value.trim();
+        const sentimento = document.querySelector('input[name="sentimento"]:checked')?.value || '';
+        const habito = document.querySelector('input[name="habito"]:checked')?.value || '';
+
+        let feedbackHtml = '<h3>Feedback para sua Reflexão:</h3>';
+        let hasContent = false;
+
+        if (q1Text) {
+            feedbackHtml += `<p><strong>Ponto de Força:</strong> Continue se dedicando às atividades que te dão energia e satisfação. Identificar o que te faz bem é o primeiro passo para cultivar uma vida mais feliz.</p>`;
+            hasContent = true;
+        }
+
+        if (q2Text) {
+            feedbackHtml += `<p><strong>Ponto de Atenção:</strong> Enfrentar desafios é parte do crescimento. Sua reação a eles revela muito sobre sua resiliência. Considere o que você pode aprender com esses momentos.</p>`;
+            hasContent = true;
+        }
+
+        if (q3Text) {
+            feedbackHtml += `<p><strong>Ponto de Ação:</strong> Ter clareza sobre o que manter, melhorar e eliminar é excelente. Quebre esses objetivos em pequenas ações e comece a agir. A consistência é a chave.</p>`;
+            hasContent = true;
+        }
+
+        if (sentimento === 'ótimo' || sentimento === 'bem') {
+            feedbackHtml += `<p><strong>Sentimento:</strong> Sentir-se bem é um ótimo indicador de que você está no caminho certo. Pense em como você pode manter essa sensação.</p>`;
+            hasContent = true;
+        } else if (sentimento === 'estressado' || sentimento === 'cansado' || sentimento === 'frustrado') {
+            feedbackHtml += `<p><strong>Sentimento:</strong> É importante reconhecer quando você não está bem. Isso pode ser um sinal de que algo precisa de sua atenção, seja um ajuste na rotina ou uma pausa para descanso.</p>`;
+            hasContent = true;
+        }
+
+        if (habito === 'sim') {
+            feedbackHtml += `<p><strong>Hábitos:</strong> Parabéns por se dedicar aos seus hábitos! Eles são a base para o seu crescimento. Continue assim!</p>`;
+            hasContent = true;
+        } else if (habito === 'nao') {
+            feedbackHtml += `<p><strong>Hábitos:</strong> Se dedicar a um novo hábito pode ser difícil, mas o esforço vale a pena. Tente começar com uma pequena meta e celebre as pequenas vitórias.</p>`;
+            hasContent = true;
+        }
+
+        if (!hasContent) {
+            feedbackHtml = `<p>Continue preenchendo as perguntas e selecionando as opções para que eu possa gerar um feedback mais específico. Seus pensamentos e sentimentos são a chave para essa reflexão.</p>`;
+        }
+        
+        autofeedbackEl.innerHTML = feedbackHtml;
+    }
+
+    function openModal(tool) {
+        let title = '';
+        let text = '';
+        if (tool === 'roda') {
+            title = 'O que é a Roda da Vida?';
+            text = `
+                <p>A Roda da Vida é uma poderosa ferramenta de coaching e autoconhecimento. Ela divide sua vida em áreas-chave (como Saúde, Finanças e Relacionamentos) e pede que você atribua uma nota de 0 a 10 para o seu nível de satisfação em cada uma delas.</p>
+                <p>O objetivo é criar uma representação visual de onde você está em sua vida e identificar as áreas que podem precisar de mais atenção. A Roda deve ser a mais circular possível, mostrando equilíbrio.</p>
+                <p><strong>Dica:</strong> Seja honesto(a) nas suas notas. Use-as como um guia para estabelecer metas e planos de ação.</p>
+            `;
+            modalTitle.textContent = title;
+            modalText.innerHTML = text;
+            modal.style.display = 'flex';
+        } else if (tool === 'autofeedback') {
+            title = 'O que é a ferramenta Autofeedback?';
+            text = `
+                <p>Esta ferramenta foi criada para te ajudar a refletir sobre sua semana, mês ou um período específico. As perguntas são guiadas para te incentivar a olhar para trás, entender o que funcionou e o que não funcionou, e planejar o que fazer daqui para frente.</p>
+                <p>O "feedback automático" serve como um espelho digital, destacando pontos de força, desafios e oportunidades de melhoria com base no que você escreveu.</p>
+                <p><strong>Dica:</strong> Não se preocupe em escrever perfeitamente. Seja livre e honesto(a) nas suas respostas. O principal benefício é o processo de autoanálise.</p>
+            `;
+            modalTitle.textContent = title;
+            modalText.innerHTML = text;
+            modal.style.display = 'flex';
+        }
+    }
+
+    function openMoreInfoModal(area) {
+        const info = areaInfo[area];
+        moreInfoTitle.textContent = area;
+        moreInfoText.innerHTML = `<p>${info.desc}</p>`;
+        moreInfoQuestion.innerHTML = `<strong>Pergunta norteadora:</strong> ${info.question}`;
+        moreInfoModal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+        moreInfoModal.style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        if (event.target == modal || event.target == moreInfoModal) {
+            closeModal();
+        }
+    }
+
+    // Funções para a geração de PDF
+    function promptAndGeneratePDF(tool) {
+        const nomeCompleto = prompt("Por favor, digite seu nome completo para o certificado:");
+        if (nomeCompleto) {
+            if (tool === 'roda') {
+                generateRodaPDF(nomeCompleto);
+            } else if (tool === 'autofeedback') {
+                generateAutofeedbackPDF(nomeCompleto);
+            }
+        }
+    }
+
+    async function generateRodaPDF(nome) {
+        const doc = new jsPDF();
+        const date = new Date().toLocaleDateString('pt-BR');
+        
+        // Título e Informações do Usuário
+        doc.setFontSize(22);
+        doc.setTextColor("#4A90E2");
+        doc.text("Relatório da Roda da Vida", 15, 20);
+        
+        doc.setFontSize(14);
+        doc.setTextColor("#000000");
+        doc.text(`Nome: ${nome}`, 15, 30);
+        doc.text(`Data de Emissão: ${date}`, 15, 38);
+        
+        // Título de Resultados
+        doc.setFontSize(18);
+        doc.setTextColor("#FFD700");
+        doc.text("Seus Resultados:", 15, 55);
+
+        let y = 65;
+        rodaInputs.forEach(input => {
+            const area = input.dataset.area;
+            const score = input.value;
+            doc.setFontSize(12);
+            doc.setTextColor("#2c2c2c");
+            doc.text(`- ${area}: ${score}/10`, 15, y);
+            y += 8;
+        });
+
+        // Feedback Reflexivo
+        doc.setFontSize(18);
+        doc.setTextColor("#3DDC84");
+        doc.text("Feedback Reflexivo", 15, y + 10);
+        
+        doc.setFontSize(12);
+        doc.setTextColor("#000000");
+        const tableRows = rodaFeedbackTable.querySelectorAll('tr');
+        let feedbackText = '';
+        tableRows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            const area = cells[0]?.innerText;
+            const score = cells[1]?.innerText;
+            const status = cells[2]?.innerText;
+            if (area && score && status) {
+                feedbackText += `${area}: Nota ${score}. Status: ${status}.\n`;
+            }
+        });
+        const splitText = doc.splitTextToSize(feedbackText, 180);
+        doc.text(splitText, 15, y + 20);
+
+        // Footer
+        doc.setFontSize(10);
+        doc.setTextColor("#b0b0b0");
+        doc.text("Desenvolvido por Bruno Reallyme", doc.internal.pageSize.width / 2, doc.internal.pageSize.height - 10, { align: "center" });
+        
+        doc.save("relatorio_roda_da_vida.pdf");
+    }
+
+    async function generateAutofeedbackPDF(nome) {
+        const doc = new jsPDF();
+        const date = new Date().toLocaleDateString('pt-BR');
+        
+        // Título e Informações do Usuário
+        doc.setFontSize(22);
+        doc.setTextColor("#4A90E2");
+        doc.text("Relatório de Autofeedback", 15, 20);
+        
+        doc.setFontSize(14);
+        doc.setTextColor("#000000");
+        doc.text(`Nome: ${nome}`, 15, 30);
+        doc.text(`Data de Emissão: ${date}`, 15, 38);
+        
+        let y = 50;
+
+        // Respostas de texto
+        autofeedbackTextareas.forEach((textarea, index) => {
+            const questionLabel = document.querySelectorAll('.autofeedback-questions label')[index*2]?.innerText || `Pergunta ${index+1}`;
+            const answer = textarea.value.trim();
+
+            doc.setFontSize(14);
+            doc.setTextColor("#FFD700");
+            doc.text(`${questionLabel}:`, 15, y);
+            y += 8;
+
+            doc.setFontSize(12);
+            doc.setTextColor("#000000");
+            const answerText = answer || "(Resposta não preenchida)";
+            const splitAnswer = doc.splitTextToSize(answerText, 180);
+            doc.text(splitAnswer, 15, y);
+            y += splitAnswer.length * 5 + 10;
+        });
+        
+        // Respostas de rádio
+        const sentimentoRadio = document.querySelector('input[name="sentimento"]:checked');
+        if (sentimentoRadio) {
+            doc.setFontSize(14);
+            doc.setTextColor("#FFD700");
+            doc.text("Em geral, como você se sentiu nesta semana?:", 15, y);
+            y += 8;
+            doc.setFontSize(12);
+            doc.setTextColor("#000000");
+            doc.text(`Resposta: ${sentimentoRadio.value}`, 15, y);
+            y += 10;
+        }
+
+        const habitoRadio = document.querySelector('input[name="habito"]:checked');
+        if (habitoRadio) {
+            doc.setFontSize(14);
+            doc.setTextColor("#FFD700");
+            doc.text("Sobre seus hábitos, você tem se dedicado a algum deles?:", 15, y);
+            y += 8;
+            doc.setFontSize(12);
+            doc.setTextColor("#000000");
+            doc.text(`Resposta: ${habitoRadio.value}`, 15, y);
+            y += 10;
+        }
+
+        // Feedback Reflexivo
+        doc.setFontSize(18);
+        doc.setTextColor("#3DDC84");
+        doc.text("Feedback Reflexivo", 15, y);
+        y += 10;
+
+        doc.setFontSize(12);
+        doc.setTextColor("#000000");
+        const feedbackText = autofeedbackEl.innerText.replace("Feedback para sua Reflexão:\n\n", "").replace(/\n/g, " ");
+        const splitFeedback = doc.splitTextToSize(feedbackText, 180);
+        doc.text(splitFeedback, 15, y);
+        
+        // Footer
+        doc.setFontSize(10);
+        doc.setTextColor("#b0b0b0");
+        doc.text("Desenvolvido por Bruno Reallyme", doc.internal.pageSize.width / 2, doc.internal.pageSize.height - 10, { align: "center" });
+
+        doc.save("relatorio_autofeedback.pdf");
+    }
+
+    // Inicialização
+    updateChartAndFeedback();
+    generateAutofeedback();
+</script>
+
+</body>
+</html>
